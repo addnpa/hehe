@@ -1,8 +1,8 @@
 import { FilesetResolver, GestureRecognizer } from "@mediapipe/tasks-vision";
 
 // ================= KONFIGURASI (WAJIB DIUBAH) =================
-const VALID_NAME = "Nama Lengkap Kakak";
-const VALID_DOB  = { day: 15, month: 8, year: 2000 };
+const VALID_NAME = "Raja Ramadhan Putra Arsi";
+const VALID_DOB  = { day: 17, month: 12, year: 2000 };
 // ==============================================================
 
 const $ = (sel) => document.querySelector(sel);
