@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎂 Birthday Surprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script type="importmap">
@@ -16,34 +19,37 @@
 </head>
 <body>
 
-<!-- Matrix rain background -->
-<canvas id="matrix-canvas"></canvas>
+<!-- Latar bokeh & bintang lembut -->
+<canvas id="bg-canvas"></canvas>
+<div class="aurora aurora-1"></div>
+<div class="aurora aurora-2"></div>
 
 <!-- ========== SCREEN 1: LOGIN ========== -->
 <section id="screen-login" class="screen active">
-  <div class="login-box">
-    <h1 class="glitch" data-text="HAPPY BIRTHDAY">HAPPY BIRTHDAY</h1>
-    <p class="subtitle typing" data-text="// SYSTEM ACCESS //">// SYSTEM ACCESS //</p>
+  <div class="login-box glass">
+    <div class="badge">✨ Special Day • 26 ✨</div>
+    <h1 class="glitch soft-title" data-text="Happy Birthday">Happy Birthday</h1>
+    <p class="subtitle typing" data-text="Masukkan data dirimu untuk membuka kejutan...">Masukkan data dirimu untuk membuka kejutan...</p>
     <form id="login-form" autocomplete="off">
       <label>Nama Lengkap</label>
-      <input type="text" id="name-input" placeholder="Masukkan nama lengkap" required>
+      <input type="text" id="name-input" placeholder="Tulis nama lengkapmu" required>
       <label>Tanggal Lahir</label>
       <div class="dob-row">
         <input type="number" id="day-input" placeholder="DD" min="1" max="31" required>
         <input type="number" id="month-input" placeholder="MM" min="1" max="12" required>
         <input type="number" id="year-input" placeholder="YYYY" min="1900" max="2030" required>
       </div>
-      <button type="submit" id="login-btn" class="btn">LOGIN →</button>
+      <button type="submit" id="login-btn" class="btn">Buka Kejutan →</button>
       <p id="login-error" class="error"></p>
     </form>
   </div>
 </section>
 
-<!-- ========== SCREEN 2: CAKE (CLI) ========== -->
+<!-- ========== SCREEN 2: CAKE ========== -->
 <section id="screen-cake" class="screen">
-  <div class="terminal">
-    <p class="terminal-line typing" data-text="$ ./celebrate --user">$ ./celebrate --user</p>
-    <p class="terminal-line typing delayed" data-text="[OK] Loading birthday cake...">[OK] Loading birthday cake...</p>
+  <div class="terminal glass-soft">
+    <p class="terminal-line typing" data-text="Menyiapkan kejutan untukmu...">Menyiapkan kejutan untukmu...</p>
+    <p class="terminal-line typing delayed" data-text="🎂 Kue ulang tahun sedang disajikan...">🎂 Kue ulang tahun sedang disajikan...</p>
     <pre id="ascii-cake" class="ascii-cake"></pre>
     <p id="weitss-text" class="weitss hidden">Weitss belum selesai bang, lanjut lagi...</p>
     <button id="cake-next" class="btn hidden">Lanjutkan →</button>
@@ -52,7 +58,7 @@
 
 <!-- ========== SCREEN 3: REVIEW ========== -->
 <section id="screen-review" class="screen">
-  <div class="review-container">
+  <div class="review-container glass">
     <h2 class="slide-in-title">📊 Sesi Ulasan</h2>
     <div class="question stagger-item">
       <label>1. Seberapa excited anda menerima projek ini? <span class="value" id="q1-val">0%</span></label>
@@ -81,7 +87,7 @@
 
 <!-- ========== SCREEN 4: PRAY ========== -->
 <section id="screen-pray" class="screen">
-  <div class="pray-box">
+  <div class="pray-box glass">
     <p class="pray-text">🙏</p>
     <h2 class="pray-headline">Berdoalah dengan sungguh-sungguh<br>dan hati-hati.</h2>
     <button id="pray-next" class="btn breathe">Tekan tombol ini jika sudah selesai</button>
@@ -108,7 +114,7 @@
 
 <!-- ========== SCREEN 7: CAMERA + COUNTDOWN ========== -->
 <section id="screen-camera" class="screen">
-  <div id="camera-permission-box">
+  <div id="camera-permission-box" class="glass">
     <div class="camera-icon">📷</div>
     <h2>Aktifkan Kamera</h2>
     <p>Kamera diperlukan untuk kejutan terakhir.</p>
@@ -138,7 +144,7 @@
 <!-- ========== SCREEN 8: GIFT ========== -->
 <section id="screen-gift" class="screen gift-screen">
   <div class="gift-container">
-    <h1 class="gift-title">🎉 SELAMAT ULANG TAHUN KE-26! 🎉</h1>
+    <h1 class="gift-title">🎉 Selamat Ulang Tahun ke-26! 🎉</h1>
     <div class="gift-photo-frame">
       <img id="gift-photo" src="assets/foto_hadiah.jpg" alt="Hadiah">
       <div class="sparkle-layer"></div>
@@ -150,9 +156,11 @@
 
 <!-- ========== SCREEN 9: FINAL ========== -->
 <section id="screen-final" class="screen">
-  <h1 class="final-title">🎂 Terima kasih! 🎂</h1>
-  <p class="final-text">Semoga harimu menyenangkan.</p>
-  <button id="final-restart" class="btn">Ulangi dari awal</button>
+  <div class="final-box glass">
+    <h1 class="final-title">🎂 Terima kasih! 🎂</h1>
+    <p class="final-text">Semoga harimu menyenangkan.</p>
+    <button id="final-restart" class="btn">Ulangi dari awal</button>
+  </div>
 </section>
 
 <script type="module" src="script.js"></script>
