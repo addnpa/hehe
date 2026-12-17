@@ -1,9 +1,9 @@
 import { FilesetResolver, GestureRecognizer } from "@mediapipe/tasks-vision";
 
-// ================= KONFIGURASI (WAJIB DIUBAH) =================
-const VALID_NAME = "Raja Ramadhan Putra Arsi";
-const VALID_DOB  = { day: 17, month: 12, year: 2000 };
-// ==============================================================
+// ================= KONFIGURASI =================
+const VALID_NAME = "Nama Lengkap Kakak";
+const VALID_DOB  = { day: 15, month: 8, year: 2000 };
+// ===============================================
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -131,6 +131,9 @@ $('#login-form').addEventListener('submit', (e) => {
     setTimeout(goToCake, 260);
   } else {
     errEl.textContent = 'Data belum cocok, coba lagi ya...';
+    errEl.style.animation = 'none';
+    void errEl.offsetWidth;
+    errEl.style.animation = 'shake 0.4s';
     beep(260, 0.25, 0.12, 'triangle');
   }
 });
@@ -152,7 +155,7 @@ function startCakeRenderer() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
-  const COLS = 76, ROWS = 28;
+  const COLS = 82, ROWS = 34;
   const CHAR_RAMP = ['.', ':', '-', '=', '+', '*', '#', '%', '@'];
   const zbuf = new Float32Array(COLS * ROWS);
   const cells = new Array(COLS * ROWS);
@@ -160,8 +163,8 @@ function startCakeRenderer() {
   const confetti = Array.from({ length: 35 }, () => ({
     angle: Math.random() * Math.PI * 2,
     radius: 0.95 + Math.random() * 0.85,
-    y: 0.1 + Math.random() * 1.25,
-    speed: (Math.random() * 0.6 + 0.2) * (Math.random() > 0.5 ? 1 : -1),
+    y: 0.08 + Math.random() * 1.3,
+    speed: (Math.random() * 0.6 + 0.25) * (Math.random() > 0.5 ? 1 : -1),
     char: ['*', '+', '~', '.', 'x', '✦'][Math.floor(Math.random() * 6)],
     color: ['#ffd6a5', '#ff9ebb', '#c8b6ff', '#b8e0d2', '#fff4e6'][Math.floor(Math.random() * 5)]
   }));
@@ -183,7 +186,7 @@ function startCakeRenderer() {
   }
 
   function addDisc(r, y, segs, colorFn, ch = 5) {
-    for (let ring = 0.25; ring <= 1; ring += 0.25) {
+    for (let ring = 0.2; ring <= 1.01; ring += 0.2) {
       for (let j = 0; j < segs; j++) {
         const a = (j / segs) * Math.PI * 2;
         addPoint(Math.cos(a) * r * ring, y, Math.sin(a) * r * ring, colorFn(a, ring), ch);
@@ -196,60 +199,60 @@ function startCakeRenderer() {
     const flicker = 0.97 + Math.sin(time * 14) * 0.03 + Math.cos(time * 23) * 0.02;
 
     // Piring / plate
-    addDisc(1.28, -0.02, 56, (a, r) => (r > 0.85 ? '#ffd6a5' : '#8f7a5b'), 3);
-    addCylinder(1.28, -0.06, 0.0, 56, 2, () => '#b89b72', 4);
+    addDisc(1.28, -0.02, 60, (a, r) => (r > 0.85 ? '#ffd6a5' : '#8f7a5b'), 3);
+    addCylinder(1.28, -0.06, 0.0, 60, 3, () => '#b89b72', 4);
 
     // Lapisan bawah
-    addCylinder(0.88, 0.0, 0.34, 48, 9, (a, y) => (y > 0.3 ? '#fff0c2' : '#a86a3d'), 5);
-    addDisc(0.88, 0.34, 48, () => '#ffe4b5', 5);
+    addCylinder(0.88, 0.0, 0.34, 52, 12, (a, y) => (y > 0.3 ? '#fff0c2' : '#a86a3d'), 5);
+    addDisc(0.88, 0.34, 52, () => '#ffe4b5', 5);
 
     // Lapisan tengah
-    addCylinder(0.66, 0.34, 0.62, 44, 8, (a, y) => (y > 0.58 ? '#fff4e6' : '#d99b52'), 5);
-    addDisc(0.66, 0.62, 44, () => '#ffe8c2', 5);
+    addCylinder(0.66, 0.34, 0.62, 48, 11, (a, y) => (y > 0.58 ? '#fff4e6' : '#d99b52'), 5);
+    addDisc(0.66, 0.62, 48, () => '#ffe8c2', 5);
 
     // Lapisan atas
-    addCylinder(0.45, 0.62, 0.84, 40, 7, (a, y) => (y > 0.8 ? '#ffffff' : '#e6b85c'), 5);
-    addDisc(0.45, 0.84, 40, () => '#fff4e6', 6);
+    addCylinder(0.45, 0.62, 0.84, 44, 9, (a, y) => (y > 0.8 ? '#ffffff' : '#e6b85c'), 5);
+    addDisc(0.45, 0.84, 44, () => '#fff4e6', 6);
 
-    // Krim menjuntai di tepi lapisan (sin wave seperti kode NumPy)
-    for (let j = 0; j < 44; j++) {
-      const a = (j / 44) * Math.PI * 2;
-      const drip = 0.04 + 0.045 * Math.max(0, Math.sin(a * 9 + 1.2));
+    // Krim menjuntai di tepi lapisan
+    for (let j = 0; j < 48; j++) {
+      const a = (j / 48) * Math.PI * 2;
+      const drip = 0.04 + 0.05 * Math.max(0, Math.sin(a * 9 + 1.2));
       addPoint(Math.cos(a) * 0.89, 0.34 - drip, Math.sin(a) * 0.89, '#fff7e6', 6);
       addPoint(Math.cos(a) * 0.67, 0.62 - drip * 0.8, Math.sin(a) * 0.67, '#fff7e6', 6);
     }
 
-    // Lilin (merah-pink-putih bergaris)
-    for (let i = 0; i < 26; i++) {
-      const y = 0.84 + (i / 25) * 0.42;
-      for (let j = 0; j < 12; j++) {
-        const a = (j / 12) * Math.PI * 2;
+    // Lilin
+    for (let i = 0; i < 30; i++) {
+      const y = 0.84 + (i / 29) * 0.42;
+      for (let j = 0; j < 14; j++) {
+        const a = (j / 14) * Math.PI * 2;
         const stripe = Math.sin(y * 46) > 0.2;
         addPoint(Math.cos(a) * 0.042, y, Math.sin(a) * 0.042, stripe ? '#fff4e6' : '#ff5c7c', 7);
       }
     }
 
-    // Api lilin (flicker + core terang)
+    // Api lilin
     const flameBase = 1.28;
-    for (let i = 0; i < 14; i++) {
-      const t = i / 13;
+    for (let i = 0; i < 16; i++) {
+      const t = i / 15;
       const fy = flameBase + t * 0.22;
       const rad = (0.065 * Math.sin((1 - t) * Math.PI) + 0.01) * flicker;
-      for (let j = 0; j < 10; j++) {
-        const a = (j / 10) * Math.PI * 2 + time * 4;
+      for (let j = 0; j < 12; j++) {
+        const a = (j / 12) * Math.PI * 2 + time * 4;
         const col = t < 0.45 ? '#fffbe6' : (t < 0.8 ? '#ffd166' : '#ff9f1c');
         addPoint(Math.cos(a) * rad, fy, Math.sin(a) * rad, col, t < 0.5 ? 8 : 6);
       }
     }
 
-    // Flare bintang kecil di sekitar api
-    if (Math.sin(time * 6) > -0.2) {
+    // Flare bintang kecil
+    if (Math.sin(time * 6) > -0.3) {
       addPoint(0, flameBase + 0.11, 0, '#ffffff', 8);
       addPoint(0.09 * flicker, flameBase + 0.09, 0, '#ffe8a3', 6);
       addPoint(-0.09 * flicker, flameBase + 0.09, 0, '#ffe8a3', 6);
     }
 
-    // Confetti melayang
+    // Confetti
     confetti.forEach(c => {
       c.angle += 0.012 * c.speed;
       c.y += 0.0028 * Math.sin(time * 2 + c.angle);
@@ -267,8 +270,8 @@ function startCakeRenderer() {
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+    canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(220, Math.floor(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -282,7 +285,7 @@ function startCakeRenderer() {
 
   function render(now) {
     cakeAnimId = requestAnimationFrame(render);
-    if (now - lastFrame < 33) return; // ~30 fps
+    if (now - lastFrame < 33) return;
     lastFrame = now;
 
     const time = now / 1000;
@@ -306,10 +309,8 @@ function startCakeRenderer() {
 
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
-      // Rotasi Y
       const x1 = p.x * cosY - p.z * sinY;
       const z1 = p.x * sinY + p.z * cosY;
-      // Tilt X
       const y2 = p.y * cosX - z1 * sinX;
       const z2 = p.y * sinX + z1 * cosX;
 
@@ -318,7 +319,7 @@ function startCakeRenderer() {
       const persp = 2.15 / dist;
 
       const sx = COLS / 2 + x1 * persp * COLS * 0.44;
-      const sy = ROWS * 0.55 - (y2 - 0.58) * persp * ROWS * 0.46;
+      const sy = ROWS * 0.56 - (y2 - 0.58) * persp * ROWS * 0.46;
 
       const col = Math.round(sx);
       const row = Math.round(sy);
@@ -331,7 +332,7 @@ function startCakeRenderer() {
       }
     }
 
-    ctx.font = `700 ${Math.max(9, Math.floor(chHeight * 1.05))}px "JetBrains Mono", monospace`;
+    ctx.font = `700 ${Math.max(9, Math.floor(chHeight * 1.04))}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
