@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Birthday Surprise</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- Matrix rain background -->
+<canvas id="matrix-canvas"></canvas>
+
+<!-- ========== SCREEN 1: LOGIN ========== -->
+<section id="screen-login" class="screen active">
+  <div class="login-box">
+    <h1 class="glitch" data-text="HAPPY BIRTHDAY">HAPPY BIRTHDAY</h1>
+    <p class="subtitle typing" data-text="// SYSTEM ACCESS //">// SYSTEM ACCESS //</p>
+    <form id="login-form" autocomplete="off">
+      <label>Nama Lengkap</label>
+      <input type="text" id="name-input" placeholder="Masukkan nama lengkap" required>
+      <label>Tanggal Lahir</label>
+      <div class="dob-row">
+        <input type="number" id="day-input" placeholder="DD" min="1" max="31" required>
+        <input type="number" id="month-input" placeholder="MM" min="1" max="12" required>
+        <input type="number" id="year-input" placeholder="YYYY" min="1900" max="2030" required>
+      </div>
+      <button type="submit" id="login-btn" class="btn">LOGIN →</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ========== SCREEN 2: CAKE (CLI) ========== -->
+<section id="screen-cake" class="screen">
+  <div class="terminal">
+    <p class="terminal-line typing" data-text="$ ./celebrate --user">$ ./celebrate --user</p>
+    <p class="terminal-line typing delayed" data-text="[OK] Loading birthday cake...">[OK] Loading birthday cake...</p>
+    <pre id="ascii-cake" class="ascii-cake"></pre>
+    <p id="weitss-text" class="weitss hidden">Weitss belum selesai bang, lanjut lagi...</p>
+    <button id="cake-next" class="btn hidden">Lanjutkan →</button>
+  </div>
+</section>
+
+<!-- ========== SCREEN 3: REVIEW ========== -->
+<section id="screen-review" class="screen">
+  <div class="review-container">
+    <h2 class="slide-in-title">📊 Sesi Ulasan</h2>
+    <div class="question stagger-item">
+      <label>1. Seberapa excited anda menerima projek ini? <span class="value" id="q1-val">0%</span></label>
+      <input type="range" id="q1" min="0" max="100" value="0" class="slider">
+    </div>
+    <div class="question stagger-item">
+      <label>2. Seberapa sering anda mendapatkan ucapan ulang tahun hingga sekarang? <span class="value" id="q2-val">0%</span></label>
+      <input type="range" id="q2" min="0" max="100" value="0" class="slider">
+    </div>
+    <div class="question stagger-item">
+      <label>3. Seberapa sering anda mengalami kondisi di bawah selama setahun ini?</label>
+      <div class="double-slider">
+        <div class="slider-item">
+          <span>😊 Senang <span class="value" id="q3s-val">0%</span></span>
+          <input type="range" id="q3-senang" min="0" max="100" value="0" class="slider green">
+        </div>
+        <div class="slider-item">
+          <span>😢 Sedih <span class="value" id="q3d-val">0%</span></span>
+          <input type="range" id="q3-sedih" min="0" max="100" value="0" class="slider red">
+        </div>
+      </div>
+    </div>
+    <button id="review-next" class="btn" disabled>Selesai Ulasan ✓</button>
+  </div>
+</section>
+
+<!-- ========== SCREEN 4: PRAY ========== -->
+<section id="screen-pray" class="screen">
+  <div class="pray-box">
+    <p class="pray-text">🙏</p>
+    <h2 class="pray-headline">Berdoalah dengan sungguh-sungguh<br>dan hati-hati.</h2>
+    <button id="pray-next" class="btn breathe">Tekan tombol ini jika sudah selesai</button>
+  </div>
+</section>
+
+<!-- ========== SCREEN 5: CHILDHOOD PHOTO ========== -->
+<section id="screen-childhood" class="screen">
+  <div class="photo-frame float">
+    <img id="childhood-photo" src="assets/foto_kecil.jpg" alt="Foto masa kecil">
+  </div>
+  <p id="childhood-text" class="childhood-text">Kenangan lama, tapi masih relevan 😄</p>
+  <button id="childhood-next" class="btn hidden pulse-btn">Mau main sama aku? 🎮</button>
+</section>
+
+<!-- ========== SCREEN 6: VIDEO ========== -->
+<section id="screen-video" class="screen video-screen">
+  <video id="memory-video" playsinline>
+    <source src="assets/video_kenangan.mp4" type="video/mp4">
+    Browser tidak mendukung video.
+  </video>
+  <button id="video-next" class="btn hidden pulse-btn">Aktifkan Kamera 📷</button>
+</section>
+
+<!-- ========== SCREEN 7: CAMERA + COUNTDOWN ========== -->
+<section id="screen-camera" class="screen">
+  <div id="camera-permission-box">
+    <div class="camera-icon">📷</div>
+    <h2>Aktifkan Kamera</h2>
+    <p>Kamera diperlukan untuk kejutan terakhir.</p>
+    <button id="camera-permit-btn" class="btn breathe">Izinkan Kamera</button>
+    <p id="camera-error" class="error"></p>
+  </div>
+  <div id="camera-active" class="hidden">
+    <video id="webcam" playsinline autoplay muted></video>
+    <div id="countdown-overlay" class="countdown-overlay">
+      <p class="countdown-label">Pejamkan matamu...</p>
+      <div class="countdown-ring">
+        <div id="countdown-number" class="countdown-number">10</div>
+        <svg class="ring-svg" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+          <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="90"></circle>
+        </svg>
+      </div>
+    </div>
+    <div id="gesture-overlay" class="gesture-overlay hidden">
+      <p>Buka matamu! Tunjukkan telapak tangan ✋ ke kamera</p>
+      <p class="gesture-hint" id="gesture-status">Menunggu gestur...</p>
+    </div>
+    <div id="camera-loading" class="hidden">Memuat model deteksi tangan...</div>
+  </div>
+</section>
+
+<!-- ========== SCREEN 8: GIFT ========== -->
+<section id="screen-gift" class="screen gift-screen">
+  <div class="gift-container">
+    <h1 class="gift-title">🎉 SELAMAT ULANG TAHUN KE-26! 🎉</h1>
+    <div class="gift-photo-frame">
+      <img id="gift-photo" src="assets/foto_hadiah.jpg" alt="Hadiah">
+      <div class="sparkle-layer"></div>
+    </div>
+    <p class="gift-message">Ini hadiahmu. Semoga suka ya! 🎁</p>
+    <button id="gift-next" class="btn">Selesai</button>
+  </div>
+</section>
+
+<!-- ========== SCREEN 9: FINAL ========== -->
+<section id="screen-final" class="screen">
+  <h1 class="final-title">🎂 Terima kasih! 🎂</h1>
+  <p class="final-text">Semoga harimu menyenangkan.</p>
+  <button id="final-restart" class="btn">Ulangi dari awal</button>
+</section>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
