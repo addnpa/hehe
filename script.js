@@ -14,39 +14,60 @@ function showScreen(id) {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-// ================= MATRIX RAIN BACKGROUND =================
-(function initMatrix() {
-  const canvas = document.getElementById('matrix-canvas');
+// ================= BOKEH & BINTANG LEMBUT =================
+(function initBackground() {
+  const canvas = document.getElementById('bg-canvas');
   const ctx = canvas.getContext('2d');
-  let w, h, columns, drops;
+  let w, h, particles = [];
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    columns = Math.floor(w / 16);
-    drops = Array(columns).fill(1);
   }
 
-  function draw() {
-    ctx.fillStyle = 'rgba(10, 10, 15, 0.08)';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#00ff88';
-    ctx.font = '16px monospace';
-
-    for (let i = 0; i < drops.length; i++) {
-      const char = Math.random() > 0.5 ? '1' : '0';
-      ctx.fillText(char, i * 16, drops[i] * 16);
-      if (drops[i] * 16 > h && Math.random() > 0.975) drops[i] = 0;
-      drops[i]++;
+  function createParticles() {
+    particles = [];
+    const count = Math.min(70, Math.floor(w / 22));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 3 + 1,
+        speedY: Math.random() * 0.35 + 0.1,
+        drift: Math.random() * 0.3 - 0.15,
+        alpha: Math.random() * 0.5 + 0.15,
+        color: Math.random() > 0.5 ? '255, 214, 165' : (Math.random() > 0.5 ? '255, 158, 187' : '200, 182, 255')
+      });
     }
   }
 
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => {
+      p.y -= p.speedY;
+      p.x += p.drift;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+      grad.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
+      grad.addColorStop(1, `rgba(${p.color}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
   resize();
-  window.addEventListener('resize', resize);
-  setInterval(draw, 60);
+  createParticles();
+  window.addEventListener('resize', () => { resize(); createParticles(); });
+  draw();
 })();
 
-// ================= AUDIO =================
+// ================= AUDIO LEMBUT =================
 let audioCtx = null;
 
 function initAudio() {
@@ -56,7 +77,7 @@ function initAudio() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-function beep(freq = 880, duration = 0.15, volume = 0.25, type = 'sine') {
+function beep(freq = 660, duration = 0.18, volume = 0.15, type = 'sine') {
   if (!audioCtx) return;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -69,14 +90,14 @@ function beep(freq = 880, duration = 0.15, volume = 0.25, type = 'sine') {
   osc.stop(audioCtx.currentTime + duration);
 }
 
-// ================= CONFETTI HELPERS =================
+// ================= CONFETTI PASTEL =================
 function confettiBurst(opts = {}) {
   if (typeof confetti !== 'function') return;
   confetti({
     particleCount: 100,
     spread: 70,
     origin: { y: 0.6 },
-    colors: ['#00ff88', '#ffcc00', '#ff88cc', '#00ffff'],
+    colors: ['#ffd6a5', '#ff9ebb', '#c8b6ff', '#b8e0d2', '#fff4e6'],
     ...opts
   });
 }
@@ -86,20 +107,8 @@ function confettiRain() {
   const duration = 3000;
   const end = Date.now() + duration;
   (function frame() {
-    confetti({
-      particleCount: 3,
-      angle: 60,
-      spread: 55,
-      origin: { x: 0 },
-      colors: ['#00ff88', '#ffcc00', '#ff88cc']
-    });
-    confetti({
-      particleCount: 3,
-      angle: 120,
-      spread: 55,
-      origin: { x: 1 },
-      colors: ['#00ff88', '#ffcc00', '#ff88cc']
-    });
+    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ffd6a5', '#ff9ebb', '#c8b6ff'] });
+    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ffd6a5', '#ff9ebb', '#c8b6ff'] });
     if (Date.now() < end) requestAnimationFrame(frame);
   })();
 }
@@ -122,30 +131,29 @@ $('#login-form').addEventListener('submit', (e) => {
     year === VALID_DOB.year
   ) {
     errEl.textContent = '';
-    beep(1320, 0.2);
-    setTimeout(() => beep(1568, 0.2), 150);
-    setTimeout(goToCake, 300);
+    beep(523, 0.2, 0.12);
+    setTimeout(() => beep(659, 0.22, 0.12), 140);
+    setTimeout(goToCake, 280);
   } else {
-    errEl.textContent = '❌ Data tidak cocok. Coba lagi...';
+    errEl.textContent = 'Data belum cocok, coba lagi ya...';
     errEl.style.animation = 'none';
     void errEl.offsetWidth;
     errEl.style.animation = 'shake 0.4s';
-    beep(220, 0.3, 0.3, 'sawtooth');
+    beep(260, 0.25, 0.12, 'triangle');
   }
 });
 
 // ================= CAKE =================
 const ASCII_CAKE = `
-          .-"""""""-.
-         /           \\
-        |  🕯️  🕯️  🕯️  |
-        |             |
-        |   HAPPY     |
-        |  BIRTHDAY   |
-        |_____________|
-       |               |
-       |  🎂  🎂  🎂   |
-       |_______________|
+          .  *  .  *  .
+        .----------------.
+        |   ~   ~   ~    |
+        |    HAPPY       |
+        |   BIRTHDAY     |
+        |________________|
+        |  o    o    o   |
+        '----------------'
+           \\__________/
 `;
 
 let weitssShown = false;
@@ -161,7 +169,7 @@ function goToCake() {
   showScreen('screen-cake');
   $('#ascii-cake').textContent = ASCII_CAKE;
 
-  confettiBurst({ particleCount: 150 });
+  confettiBurst({ particleCount: 120 });
 
   const audio = new Audio('assets/lagu.mp3');
   audio.volume = 0.6;
@@ -202,7 +210,7 @@ function setupReview() {
       valEl.classList.remove('pop');
       void valEl.offsetWidth;
       valEl.classList.add('pop');
-      beep(660 + el.value * 4, 0.05, 0.1);
+      beep(520 + el.value * 3, 0.05, 0.07);
       touched.add(id);
       nextBtn.disabled = touched.size < Object.keys(displayMap).length;
     });
@@ -263,14 +271,14 @@ $('#camera-permit-btn').addEventListener('click', async () => {
     loadGestureRecognizer();
     await runCountdown();
   } catch (err) {
-    $('#camera-error').textContent = '❌ Kamera ditolak / tidak tersedia: ' + err.message;
+    $('#camera-error').textContent = 'Kamera ditolak / tidak tersedia: ' + err.message;
   }
 });
 
 async function runCountdown() {
   const numberEl = $('#countdown-number');
   const ring = $('#ring-progress');
-  const CIRCUMFERENCE = 2 * Math.PI * 90; // ~565
+  const CIRCUMFERENCE = 2 * Math.PI * 90;
   ring.style.strokeDasharray = CIRCUMFERENCE;
 
   for (let i = 10; i >= 1; i--) {
@@ -279,26 +287,24 @@ async function runCountdown() {
     void numberEl.offsetWidth;
     numberEl.classList.add('tick');
 
-    // Ring progress
     const progress = (10 - i + 1) / 10;
     ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
 
-    beep(660 + i * 20, 0.15, 0.2);
+    beep(440 + i * 18, 0.16, 0.12);
     await sleep(1000);
   }
 
-  // Final chime
-  [880, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.25, 0.3), i * 80));
-  await sleep(400);
+  [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.28, 0.16), i * 100));
+  await sleep(450);
 
   $('#countdown-overlay').classList.add('hidden');
   $('#gesture-overlay').classList.remove('hidden');
 
   if (!detectorReady) {
-    $('#gesture-status').textContent = 'Menunggu model deteksi...';
+    $('#gesture-status').textContent = 'Menyiapkan deteksi gerakan...';
     while (!detectorReady) await sleep(200);
   }
-  $('#gesture-status').textContent = 'Menunggu telapak tangan ✋...';
+  $('#gesture-status').textContent = 'Tunjukkan telapak tangan ✋ ke kamera...';
   startGestureDetection();
 }
 
@@ -328,7 +334,7 @@ async function loadGestureRecognizer() {
     $('#camera-loading').classList.add('hidden');
   } catch (err) {
     console.error('Gagal load gesture recognizer:', err);
-    $('#gesture-status').textContent = '⚠️ Model gagal dimuat.';
+    $('#gesture-status').textContent = 'Model gagal dimuat.';
     addSkipButton();
   }
 }
@@ -338,7 +344,7 @@ function addSkipButton() {
   const btn = document.createElement('button');
   btn.id = 'skip-gesture';
   btn.className = 'btn';
-  btn.textContent = 'Buka Hadiah (Skip)';
+  btn.textContent = 'Buka Hadiah';
   btn.style.cssText = 'position:absolute; bottom:30px; z-index:100; pointer-events:auto;';
   btn.onclick = revealGift;
   $('#gesture-overlay').appendChild(btn);
@@ -363,8 +369,8 @@ function startGestureDetection() {
         if (score > 0.5) {
           $('#gesture-status').textContent = `Terdeteksi: ${gesture}`;
           if (gesture === 'Open_Palm' || gesture === 'Victory') {
-            [523, 659, 784, 1046, 1318].forEach((f, i) =>
-              setTimeout(() => beep(f, 0.25, 0.35), i * 90)
+            [523, 659, 784, 1046].forEach((f, i) =>
+              setTimeout(() => beep(f, 0.25, 0.18), i * 100)
             );
             revealGift();
             return;
@@ -389,14 +395,12 @@ function revealGift() {
 
   showScreen('screen-gift');
 
-  // MASSIVE CONFETTI
-  setTimeout(() => confettiBurst({ particleCount: 250, spread: 100 }), 200);
-  setTimeout(() => confettiBurst({ particleCount: 200, spread: 70, origin: { x: 0.2, y: 0.5 } }), 600);
-  setTimeout(() => confettiBurst({ particleCount: 200, spread: 70, origin: { x: 0.8, y: 0.5 } }), 900);
+  setTimeout(() => confettiBurst({ particleCount: 220, spread: 95 }), 200);
+  setTimeout(() => confettiBurst({ particleCount: 160, spread: 70, origin: { x: 0.2, y: 0.5 } }), 650);
+  setTimeout(() => confettiBurst({ particleCount: 160, spread: 70, origin: { x: 0.8, y: 0.5 } }), 950);
   setTimeout(confettiRain, 1200);
 }
 
-// ================= GIFT → FINAL =================
 $('#gift-next').addEventListener('click', () => {
   showScreen('screen-final');
   confettiRain();
