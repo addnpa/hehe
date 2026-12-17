@@ -6,7 +6,7 @@
 <title>🎂 Birthday Surprise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script type="importmap">
@@ -19,7 +19,6 @@
 </head>
 <body>
 
-<!-- Latar bokeh & bintang lembut -->
 <canvas id="bg-canvas"></canvas>
 <div class="aurora aurora-1"></div>
 <div class="aurora aurora-2"></div>
@@ -28,8 +27,8 @@
 <section id="screen-login" class="screen active">
   <div class="login-box glass">
     <div class="badge">✨ Special Day • 26 ✨</div>
-    <h1 class="glitch soft-title" data-text="Happy Birthday">Happy Birthday</h1>
-    <p class="subtitle typing" data-text="Masukkan data dirimu untuk membuka kejutan...">Masukkan data dirimu untuk membuka kejutan...</p>
+    <h1 class="soft-title">Happy Birthday</h1>
+    <p class="subtitle">Masukkan data dirimu untuk membuka kejutan...</p>
     <form id="login-form" autocomplete="off">
       <label>Nama Lengkap</label>
       <input type="text" id="name-input" placeholder="Tulis nama lengkapmu" required>
@@ -45,12 +44,52 @@
   </div>
 </section>
 
-<!-- ========== SCREEN 2: CAKE ========== -->
-<section id="screen-cake" class="screen">
-  <div class="terminal glass-soft">
-    <p class="terminal-line typing" data-text="Menyiapkan kejutan untukmu...">Menyiapkan kejutan untukmu...</p>
-    <p class="terminal-line typing delayed" data-text="🎂 Kue ulang tahun sedang disajikan...">🎂 Kue ulang tahun sedang disajikan...</p>
-    <pre id="ascii-cake" class="ascii-cake"></pre>
+<!-- ========== SCREEN 2: 3D TERMINAL CAKE + CODE SPLIT ========== -->
+<section id="screen-cake" class="screen cake-screen">
+  <div class="split-layout">
+    <!-- Terminal 3D Cake -->
+    <div class="terminal-top">
+      <canvas id="cake-canvas"></canvas>
+      <div class="term-meta">
+        <div class="term-user">@adnpa • 2026</div>
+        <div class="term-status">
+          <span>candle lit</span>
+          <span>flare <b id="flare-val">0.97</b></span>
+          <span>confetti <b id="confetti-val">35</b></span>
+        </div>
+        <div class="term-meta-row">
+          <span>letters <b id="letters-val">1,469</b></span>
+          <span class="term-running">running • <b id="fps-val">30</b> fps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulasi Editor Python -->
+    <div class="editor-bottom">
+      <div class="editor-tab">
+        <span class="prompt">$</span> py art.py
+        <span class="editor-hint">Python 3 • NumPy 3D ASCII Renderer</span>
+      </div>
+      <div class="code-area" id="code-area">
+        <div class="code-line"><span class="ln">72</span><code><span class="fn">add</span>(CANDLE + <span class="num">0.075</span> * rad + (base + y)[:, <span class="kw">None</span>], [<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>], rad,</code></div>
+        <div class="code-line"><span class="ln">73</span><code>    np.where(np.sin(a + y * <span class="num">16</span>) &gt; <span class="num">0.45</span>, RED_HI, RED), <span class="num">4</span>)</code></div>
+        <div class="code-line"><span class="ln">74</span><code>w = np.linspace(<span class="num">0</span>, <span class="num">0.07</span>, <span class="num">30</span>)</code></div>
+        <div class="code-line"><span class="ln">75</span><code><span class="fn">add</span>(CANDLE + (base + <span class="num">0.62</span> + w)[:, <span class="kw">None</span>] * [<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>], np.tile([<span class="num">0</span>, <span class="num">0</span>...</code></div>
+        <div class="code-line active-line"><span class="ln">76</span><code>n, rp = <span class="num">9000</span>, <span class="num">1.3</span>                      <span class="cm"># plate</span></code></div>
+        <div class="code-line"><span class="ln">77</span><code>a, u = rng.uniform(<span class="num">0</span>, TAU, n), np.sqrt(rng.uniform(<span class="num">0</span>, <span class="num">1</span>, n))</code></div>
+        <div class="code-line"><span class="ln">78</span><code>rim = rp + <span class="num">0.06</span> * np.sin(a * <span class="num">12</span>)</code></div>
+        <div class="code-line"><span class="ln">79</span><code>r = u * rim</code></div>
+        <div class="code-line"><span class="ln">80</span><code>p = np.stack([<span class="num">1.0</span> + r * np.cos(a), <span class="num">-0.02</span> + <span class="num">0.06</span> * u ** <span class="num">4</span>, r * np.sin(a)], <span class="num">1</span>)</code></div>
+        <div class="code-line"><span class="ln">81</span><code><span class="fn">add</span>(p, np.tile([<span class="num">0</span>, <span class="num">1.0</span>, <span class="num">0</span>], (n, <span class="num">1</span>)), np.where(u &gt; <span class="num">0.93</span>, GOLD, PLATE))</code></div>
+        <div class="code-line"><span class="ln">82</span><code>a, y = rng.uniform(<span class="num">0</span>, TAU, <span class="num">3000</span>), rng.uniform(-<span class="num">0.1</span>, <span class="num">0.04</span>, <span class="num">3000</span>)</code></div>
+        <div class="code-line"><span class="ln">83</span><code>rim = rp + <span class="num">0.06</span> * np.sin(a * <span class="num">12</span>)</code></div>
+        <div class="code-line"><span class="ln">84</span><code><span class="fn">add</span>(np.stack([<span class="num">1.0</span> + rim * np.cos(a), y, rim * np.sin(a)], <span class="num">1</span>),</code></div>
+        <div class="code-line"><span class="ln">85</span><code>    np.stack([np.cos(a), <span class="num">0</span> * a, np.sin(a)], <span class="num">1</span>), GOLD, <span class="num">0</span>)</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cake-footer">
     <p id="weitss-text" class="weitss hidden">Weitss belum selesai bang, lanjut lagi...</p>
     <button id="cake-next" class="btn hidden">Lanjutkan →</button>
   </div>
@@ -128,6 +167,12 @@
       <div class="countdown-ring">
         <div id="countdown-number" class="countdown-number">10</div>
         <svg class="ring-svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd6a5"/>
+              <stop offset="100%" stop-color="#ff9ebb"/>
+            </linearGradient>
+          </defs>
           <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
           <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="90"></circle>
         </svg>
